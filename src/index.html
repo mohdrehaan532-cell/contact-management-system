@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Contact Directory · Contact Management System</title>
+<style>
+  :root {
+    --teal: #0f766e; --teal-dark: #115e59; --teal-light: #ccfbf1;
+    --red: #dc2626; --red-light: #fee2e2;
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f1f5f9; --card: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  button, input, select, textarea { font: inherit; }
+
+  /* ---------- Header ---------- */
+  header { background: var(--teal); color: #fff; }
+  .top { max-width: 1240px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { margin: 0; font-size: 21px; }
+  .brand p { margin: 2px 0 0; font-size: 13px; opacity: .85; }
+  .top .spacer { flex: 1; }
+  .btn { border: none; border-radius: 8px; padding: 9px 14px; cursor: pointer; font-size: 14px; font-weight: 600; }
+  .btn-light { background: rgba(255,255,255,.15); color: #fff; }
+  .btn-light:hover { background: rgba(255,255,255,.25); }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-grey { background: #e2e8f0; color: var(--ink); }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 20px; }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .stat { background: var(--card); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+  .stat .num { font-size: 28px; font-weight: 700; }
+  .stat .label { color: var(--muted); font-size: 13px; }
+
+  /* ---------- Emergency quick dial ---------- */
+  .emergency { background: var(--red-light); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .emergency h2 { margin: 0 0 10px; font-size: 15px; color: var(--red); }
+  .dial-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
+  .dial { background: #fff; border-radius: 10px; padding: 10px 12px; min-width: 200px; flex-shrink: 0; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
+  .dial b { display: block; font-size: 14px; }
+  .dial span { font-size: 18px; font-weight: 700; color: var(--red); }
+  .dial a { margin-left: auto; background: var(--red); color: #fff; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+  .card { background: var(--card); border-radius: 12px; padding: 18px; box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+  .card h2 { margin: 0 0 14px; font-size: 17px; }
+  .side { display: grid; gap: 18px; position: sticky; top: 16px; }
+
+  /* ---------- Form ---------- */
+  label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin: 10px 0 4px; }
+  input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--teal-light); border-color: var(--teal); }
+  textarea { resize: vertical; min-height: 56px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+  .check input { width: auto; }
+  .form-buttons { display: flex; gap: 10px; margin-top: 14px; }
+  .form-buttons .btn-primary { flex: 1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  /* ---------- Recent activity ---------- */
+  .recent { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  .recent li { padding: 7px 0; border-bottom: 1px solid var(--line); color: #334155; }
+  .recent li:last-child { border-bottom: none; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+  .toolbar input { flex: 1; min-width: 200px; }
+  .toolbar select { width: auto; }
+  .fav-toggle { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 0 12px; cursor: pointer; font-size: 14px; }
+  .fav-toggle.on { background: #fef3c7; border-color: #f59e0b; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer; }
+  .chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .chip small { opacity: .7; margin-left: 3px; }
+  .result-count { color: var(--muted); font-size: 13px; margin: 10px 0; }
+
+  /* ---------- Contact cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .contact { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .contact .head { display: flex; gap: 10px; align-items: center; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .contact .name { font-weight: 700; font-size: 15px; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-top: 2px; }
+  .star { margin-left: auto; background: none; border: none; font-size: 20px; cursor: pointer; color: #cbd5e1; }
+  .star.on { color: #f59e0b; }
+  .info { font-size: 13px; color: #334155; line-height: 1.6; }
+  .info .muted { color: var(--muted); }
+  .notes { font-size: 13px; background: #f8fafc; border-radius: 8px; padding: 6px 8px; color: #475569; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+  .actions a, .actions button { font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 7px; text-decoration: none; border: none; cursor: pointer; }
+  .a-call { background: #dcfce7; color: #166534; }
+  .a-wa { background: #d1fae5; color: #065f46; }
+  .a-mail { background: #e0f2fe; color: #075985; }
+  .a-edit { background: #f1f5f9; color: #334155; }
+  .a-del { background: var(--red-light); color: #991b1b; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; background: #fff; border-radius: 12px; border: 1px dashed #cbd5e1; }
+
+  /* ---------- Toast ---------- */
+  .toast { position: fixed; right: 20px; bottom: 20px; padding: 12px 16px; border-radius: 10px; color: #fff; font-weight: 600; font-size: 14px;
+           box-shadow: 0 6px 20px rgba(0,0,0,.15); opacity: 0; transform: translateY(10px); transition: all .25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: none; }
+  .toast.ok { background: #15803d; }
+  .toast.err { background: var(--red); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { position: static; order: 2; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo">
+      <svg width="26" height="26" viewBox="0 0 24 24"><path fill="#0f766e" d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg>
+    </div>
+    <div class="brand">
+      <h1>Hospital Contact Directory</h1>
+      <p>Contact Management System · Java Collection Framework</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn btn-light" onclick="loadSample()">Load sample data</button>
+    <a class="btn btn-light" href="/api/export" style="text-decoration:none">Export CSV</a>
+  </div>
+</header>
+
+<main>
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="num" id="sTotal">0</div><div class="label">Total contacts</div></div>
+    <div class="stat"><div class="num" id="sDoctors">0</div><div class="label">Doctors</div></div>
+    <div class="stat"><div class="num" id="sEmergency">0</div><div class="label">Emergency &amp; ambulance</div></div>
+    <div class="stat"><div class="num" id="sFav">0</div><div class="label">Favorites ★</div></div>
+  </div>
+
+  <!-- Emergency quick dial -->
+  <div class="emergency" id="emergencyBox" style="display:none">
+    <h2>🚨 Emergency quick dial</h2>
+    <div class="dial-row" id="dialRow"></div>
+  </div>
+
+  <div class="layout">
+    <!-- Left side: form + recent activity -->
+    <div class="side">
+      <div class="card">
+        <h2 id="formTitle">Add contact</h2>
+        <label for="name">Name *</label>
+        <input id="name" placeholder="e.g. Dr. Ananya Rao">
+        <div class="two">
+          <div>
+            <label for="phone">Phone *</label>
+            <input id="phone" placeholder="10 digits or 108" inputmode="numeric">
+          </div>
+          <div>
+            <label for="category">Category</label>
+            <select id="category"></select>
+          </div>
+        </div>
+        <label for="department">Department</label>
+        <input id="department" placeholder="e.g. Cardiology" list="deptList">
+        <datalist id="deptList"></datalist>
+        <label for="email">Email</label>
+        <input id="email" placeholder="optional">
+        <label for="address">Address / Room</label>
+        <input id="address" placeholder="e.g. Block A, Room 204">
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="e.g. OPD Mon-Sat, 10am-2pm"></textarea>
+        <label class="check"><input type="checkbox" id="favorite"> Add to favorites ★</label>
+        <div class="form-buttons">
+          <button class="btn btn-primary" id="saveBtn" onclick="saveContact()">Add contact</button>
+          <button class="btn btn-grey" onclick="clearForm()">Clear</button>
+        </div>
+        <div class="hint">Phone is the unique key (HashMap). It can't be changed when editing.</div>
+      </div>
+
+      <div class="card">
+        <h2>Recent activity</h2>
+        <ul class="recent" id="recent"></ul>
+      </div>
+    </div>
+
+    <!-- Right side: search, filters, contacts -->
+    <div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="search" placeholder="🔍 Search name, phone, department, notes..." oninput="loadContacts()">
+          <select id="sort" onchange="loadContacts()">
+            <option value="name">Sort: Name</option>
+            <option value="category">Sort: Category</option>
+            <option value="department">Sort: Department</option>
+            <option value="email">Sort: Email</option>
+          </select>
+          <button class="fav-toggle" id="favBtn" onclick="toggleFavFilter()">★ Favorites only</button>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="result-count" id="count"></div>
+      <div class="grid" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Category colors: [background of badge, text of badge, avatar color]
+  const CATEGORY_STYLE = {
+    Doctor:    ["#dbeafe", "#1e40af", "#2563eb"],
+    Nurse:     ["#fce7f3", "#9d174d", "#db2777"],
+    Staff:     ["#e0e7ff", "#3730a3", "#4f46e5"],
+    Ambulance: ["#fee2e2", "#991b1b", "#dc2626"],
+    Emergency: ["#fee2e2", "#991b1b", "#b91c1c"],
+    Pharmacy:  ["#dcfce7", "#166534", "#16a34a"],
+    Lab:       ["#fef3c7", "#92400e", "#d97706"],
+    Patient:   ["#f3e8ff", "#6b21a8", "#9333ea"],
+    Other:     ["#f1f5f9", "#334155", "#64748b"]
+  };
+  const CATEGORIES = Object.keys(CATEGORY_STYLE);
+
+  let editing = false;          // true while editing an existing contact
+  let activeCategory = "";      // "" = all categories
+  let favOnly = false;
+  let shown = {};               // contacts on screen, by phone
+
+  // ---------- Small helpers ----------
+  const $ = id => document.getElementById(id);
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+  function initials(name) {
+    const words = name.replace(/^(dr|sister|mr|mrs|ms)\.?\s+/i, "").replace(/[^A-Za-z\s]/g, " ").split(/\s+/).filter(Boolean);
+    return ((words[0] || "?")[0] + (words[1] ? words[1][0] : "")).toUpperCase();
+  }
+  function toast(text, ok) {
+    const t = $("toast");
+    t.textContent = (ok ? "✔ " : "✖ ") + text;
+    t.className = "toast show " + (ok ? "ok" : "err");
+    clearTimeout(t.timer);
+    t.timer = setTimeout(() => t.className = "toast", 2600);
+  }
+
+  // ---------- Load data from the backend ----------
+  async function loadContacts() {
+    const params = new URLSearchParams({
+      q: $("search").value, category: activeCategory, sort: $("sort").value, fav: favOnly ? "1" : "0"
+    });
+    const contacts = await (await fetch("/api/contacts?" + params)).json();
+    const list = $("list");
+    shown = {};
+    for (const c of contacts) shown[c.phone] = c;
+
+    if (contacts.length === 0) {
+      list.innerHTML = '<div class="empty">No contacts found.<br>Add one on the left, or click <b>Load sample data</b> at the top.</div>';
+    } else {
+      list.innerHTML = contacts.map(cardHtml).join("");
+    }
+    $("count").textContent = contacts.length + " contact(s) shown";
+  }
+
+  function cardHtml(c) {
+    const [badgeBg, badgeText, avatar] = CATEGORY_STYLE[c.category] || CATEGORY_STYLE.Other;
+    const phone = encodeURIComponent(c.phone);
+    const whatsapp = c.phone.length === 10
+      ? `<a class="a-wa" href="https://wa.me/91${phone}" target="_blank" rel="noopener">WhatsApp</a>` : "";
+    const mail = c.email ? `<a class="a-mail" href="mailto:${esc(c.email)}">Email</a>` : "";
+    return `
+      <div class="contact">
+        <div class="head">
+          <div class="avatar" style="background:${avatar}">${esc(initials(c.name))}</div>
+          <div>
+            <div class="name">${esc(c.name)}</div>
+            <span class="badge" style="background:${badgeBg};color:${badgeText}">${esc(c.category)}</span>
+          </div>
+          <button class="star ${c.favorite ? "on" : ""}" title="Favorite" onclick="toggleFavorite('${phone}')">★</button>
+        </div>
+        <div class="info">
+          📞 <b>${esc(c.phone)}</b><br>
+          ${c.department ? "🏥 " + esc(c.department) + "<br>" : ""}
+          ${c.email ? "✉️ " + esc(c.email) + "<br>" : ""}
+          ${c.address ? '📍 <span class="muted">' + esc(c.address) + "</span>" : ""}
+        </div>
+        ${c.notes ? `<div class="notes">${esc(c.notes)}</div>` : ""}
+        <div class="actions">
+          <a class="a-call" href="tel:${phone}">Call</a>
+          ${whatsapp}
+          ${mail}
+          <button class="a-edit" onclick="editContact('${phone}')">Edit</button>
+          <button class="a-del" onclick="deleteContact('${phone}')">Delete</button>
+        </div>
+      </div>`;
+  }
+
+  async function loadStats() {
+    const s = await (await fetch("/api/stats")).json();
+    $("sTotal").textContent = s.total;
+    $("sDoctors").textContent = s.categories.Doctor;
+    $("sEmergency").textContent = s.categories.Emergency + s.categories.Ambulance;
+    $("sFav").textContent = s.favorites;
+
+    // Category chips with counts
+    const chips = [`<button class="chip ${activeCategory === "" ? "on" : ""}" onclick="setCategory('')">All<small>${s.total}</small></button>`];
+    for (const cat of CATEGORIES) {
+      if (s.categories[cat] > 0 || activeCategory === cat)
+        chips.push(`<button class="chip ${activeCategory === cat ? "on" : ""}" onclick="setCategory('${cat}')">${cat}<small>${s.categories[cat]}</small></button>`);
+    }
+    $("chips").innerHTML = chips.join("");
+
+    // Department suggestions (from the TreeSet on the backend)
+    $("deptList").innerHTML = s.departments.map(d => `<option value="${esc(d)}">`).join("");
+
+    // Recent activity (from the ArrayDeque on the backend)
+    $("recent").innerHTML = s.recent.length
+      ? s.recent.map(r => `<li>${esc(r)}</li>`).join("")
+      : '<li class="muted">Nothing yet.</li>';
+
+    loadEmergency();
+  }
+
+  async function loadEmergency() {
+    const [amb, em] = await Promise.all([
+      fetch("/api/contacts?category=Ambulance").then(r => r.json()),
+      fetch("/api/contacts?category=Emergency").then(r => r.json())
+    ]);
+    const all = amb.concat(em);
+    $("emergencyBox").style.display = all.length ? "block" : "none";
+    $("dialRow").innerHTML = all.map(c => `
+      <div class="dial">
+        <div><b>${esc(c.name)}</b><span>${esc(c.phone)}</span></div>
+        <a href="tel:${encodeURIComponent(c.phone)}">Call</a>
+      </div>`).join("");
+  }
+
+  function refresh() { loadContacts(); loadStats(); }
+
+  // ---------- Filters ----------
+  function setCategory(cat) { activeCategory = cat; refresh(); }
+  function toggleFavFilter() {
+    favOnly = !favOnly;
+    $("favBtn").classList.toggle("on", favOnly);
+    loadContacts();
+  }
+
+  // ---------- Add / update / delete ----------
+  async function saveContact() {
+    const data = new URLSearchParams({
+      name: $("name").value, phone: $("phone").value, category: $("category").value,
+      department: $("department").value, email: $("email").value, address: $("address").value,
+      notes: $("notes").value, favorite: $("favorite").checked
+    });
+    const res = await fetch("/api/contacts", { method: editing ? "PUT" : "POST", body: data });
+    const result = await res.json();
+    toast(result.message, res.ok);
+    if (res.ok) { clearForm(); refresh(); }
+  }
+
+  async function deleteContact(phone) {
+    const c = shown[decodeURIComponent(phone)];
+    if (!confirm("Delete " + (c ? c.name : "this contact") + "?")) return;
+    const res = await fetch("/api/contacts?phone=" + phone, { method: "DELETE" });
+    const result = await res.json();
+    toast(result.message, res.ok);
+    if (editing && $("phone").value === decodeURIComponent(phone)) clearForm();
+    refresh();
+  }
+
+  async function toggleFavorite(phone) {
+    const res = await fetch("/api/favorite?phone=" + phone, { method: "POST" });
+    const result = await res.json();
+    toast(result.message, res.ok);
+    refresh();
+  }
+
+  async function loadSample() {
+    const res = await fetch("/api/sample", { method: "POST" });
+    const result = await res.json();
+    toast(result.message, res.ok);
+    refresh();
+  }
+
+  function editContact(phone) {
+    const c = shown[decodeURIComponent(phone)];
+    if (!c) return;
+    editing = true;
+    $("name").value = c.name;
+    $("phone").value = c.phone;
+    $("phone").disabled = true;            // phone is the HashMap key
+    $("category").value = c.category;
+    $("department").value = c.department;
+    $("email").value = c.email;
+    $("address").value = c.address;
+    $("notes").value = c.notes;
+    $("favorite").checked = c.favorite;
+    $("favorite").disabled = true;         // use the ★ on the card instead
+    $("formTitle").textContent = "Edit contact";
+    $("saveBtn").textContent = "Save changes";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("name").focus();
+  }
+
+  function clearForm() {
+    editing = false;
+    for (const id of ["name", "phone", "department", "email", "address", "notes"]) $(id).value = "";
+    $("category").value = "Doctor";
+    $("phone").disabled = false;
+    $("favorite").checked = false;
+    $("favorite").disabled = false;
+    $("formTitle").textContent = "Add contact";
+    $("saveBtn").textContent = "Add contact";
+  }
+
+  // ---------- Start ----------
+  $("category").innerHTML = CATEGORIES.map(c => `<option>${c}</option>`).join("");
+  clearForm();
+  refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+===== search ===== 
+== C:\Users\TARANNUM\eclipse 
+== C:\Users\TARANNUM\.p2 
+C:\Users\TARANNUM\.p2\pool\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.2.v20220201-1208\jre\bin\javac.exe
+C:\Users\TARANNUM\.p2\pool\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_21.0.9.v20251105-0741\jre\bin\javac.exe
+== C:\Users\TARANNUM\.vscode\extensions 
+== C:\Users\TARANNUM\.antigravity 
+== C:\Users\TARANNUM\.trae 
+== C:\Users\TARANNUM\AppData\Local\Programs 
+== C:\Program Files\Java 
+== C:\Program Files\Android 
+== C:\Program Files\JetBrains 
+===== java.exe found ===== 
+--- C:\Users\TARANNUM\.p2\pool\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_17.0.2.v20220201-1208\jre\bin\java.exe 
+openjdk version "17.0.2" 2022-01-18
+OpenJDK Runtime Environment Temurin-17.0.2+8 (build 17.0.2+8)
+OpenJDK 64-Bit Server VM Temurin-17.0.2+8 (build 17.0.2+8, mixed mode)
+jdk.compiler@17.0.2
+--- C:\Users\TARANNUM\.p2\pool\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_21.0.9.v20251105-0741\jre\bin\java.exe 
+openjdk version "21.0.9" 2025-10-21 LTS
+OpenJDK Runtime Environment Temurin-21.0.9+10 (build 21.0.9+10-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.9+10 (build 21.0.9+10-LTS, mixed mode, sharing)
+jdk.compiler@21.0.9
+--- C:\Program Files\Java\jre1.8.0_311\bin\java.exe 
+java version "1.8.0_311"
+Java(TM) SE Runtime Environment (build 1.8.0_311-b11)
+Java HotSpot(TM) 64-Bit Server VM (build 25.311-b11, mixed mode)
+===== done ===== 

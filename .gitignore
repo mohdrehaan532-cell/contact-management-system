@@ -1,2 +1,9 @@
 *.class
 contacts.csv
+find_java.*
+setup_check.*
+git_check.*
+connect-github.*
+github-cleanup.*
+src/java.bat
+src/javac.bat
